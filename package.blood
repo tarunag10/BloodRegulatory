@@ -1,0 +1,6 @@
+Package {
+    name: "bloodregulatory"
+    version: "0.1.0"
+    entry: "bloodregulatory.main"
+    toolchain: "0.0.26"
+}

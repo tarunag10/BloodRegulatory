@@ -1,0 +1,32 @@
+namespace bloodregulatory
+
+fn provision(id: str, text: str, references: Vec<str>) -> Provision {
+    Provision { id: id.clone(), text: text.clone(), references: references.clone() }
+}
+fn version(revision: str, rows: Vec<Provision>) -> Version {
+    Version { source_id: "synthetic", revision: revision.clone(), effective_date: "2026-01-01", provisions: rows.clone() }
+}
+test "modified provision and indirect control impact" {
+    let before = version("v1", [provision("1", "old", []), provision("2", "dependent", ["1"])])
+    let after = version("v2", [provision("1", "new", []), provision("2", "dependent", ["1"])])
+    let result = analyze(Input { before, after, controls: [Control { id: "c", provisions: ["2"] }] })
+    assert result.changes.len() == 1
+    assert result.affected_controls.contains("c")
+}
+test "invalid dates are rejected" {
+    assert !valid_date("2025-02-29")
+    assert valid_date("2024-02-29")
+}
+test "same revision cannot be compared" {
+    let v = version("v1", [])
+    let result = analyze(Input { before: v.clone(), after: v, controls: [] })
+    assert result.diagnostics.len() == 1
+}
+test "removed provision is a change" {
+    let result = analyze(Input { before: version("v1", [provision("1", "x", [])]), after: version("v2", []), controls: [] })
+    assert result.changes[0].kind == "removed"
+}
+test "unresolved reference is reported" {
+    let result = analyze(Input { before: version("v1", []), after: version("v2", [provision("1", "x", ["2"])]), controls: [] })
+    assert result.diagnostics[0].code == "unresolved_reference"
+}

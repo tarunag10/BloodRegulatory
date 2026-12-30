@@ -1,0 +1,34 @@
+{
+  "before": {
+    "source_id": "fictional-policy",
+    "revision": "v1",
+    "effective_date": "2026-01-01",
+    "provisions": [
+      {
+        "id": "1",
+        "text": "Review annually",
+        "references": []
+      }
+    ]
+  },
+  "after": {
+    "source_id": "fictional-policy",
+    "revision": "v2",
+    "effective_date": "2026-02-01",
+    "provisions": [
+      {
+        "id": "1",
+        "text": "Review quarterly",
+        "references": []
+      }
+    ]
+  },
+  "controls": [
+    {
+      "id": "review-policy",
+      "provisions": [
+        "1"
+      ]
+    }
+  ]
+}

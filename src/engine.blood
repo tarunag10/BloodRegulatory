@@ -1,0 +1,80 @@
+namespace bloodregulatory
+
+pub fn count_id(rows: Vec<Provision>, id: str) -> u64 {
+    let count: u64 = 0
+    for row in rows {
+        if row.id == id { count += 1 }
+    }
+    count
+}
+pub fn valid_date(value: str) -> bool {
+    (try std.time.parse_date(value)).is_ok()
+}
+pub fn analyze(input: Input) -> Report {
+    let diagnostics: Vec<Diagnostic> = []
+    let changes: Vec<Change> = []
+    let affected_controls: Vec<str> = []
+    if input.before.provisions.len() > 256 || input.after.provisions.len() > 256 || input.controls.len() > 256 {
+        diagnostics.push(Diagnostic { code: "input_limit", subject: "input", detail: "At most 256 records per collection are supported" })
+        return Report { schema_version: 1, diagnostics, changes, affected_controls }
+    }
+    if input.before.source_id != input.after.source_id || input.before.source_id.trim().is_empty() {
+        diagnostics.push(Diagnostic { code: "source_mismatch", subject: input.after.source_id.clone(), detail: "Comparison requires the same non-empty source ID" })
+    }
+    if input.before.revision.trim().is_empty() || input.after.revision.trim().is_empty() || input.before.revision == input.after.revision {
+        diagnostics.push(Diagnostic { code: "invalid_revision_pair", subject: input.after.revision.clone(), detail: "Distinct non-empty revisions required" })
+    }
+    if !valid_date(input.before.effective_date) || !valid_date(input.after.effective_date) {
+        diagnostics.push(Diagnostic { code: "invalid_effective_date", subject: input.after.revision.clone(), detail: "Expected valid ISO calendar date" })
+    }
+    if !diagnostics.is_empty() {
+        return Report { schema_version: 1, diagnostics, changes, affected_controls }
+    }
+    for row in input.before.provisions {
+        if row.id.trim().is_empty() || count_id(input.before.provisions, row.id) != 1 {
+            diagnostics.push(Diagnostic { code: "ambiguous_previous_provision", subject: row.id.clone(), detail: "ID missing or duplicated" })
+        } else if count_id(input.after.provisions, row.id) == 0 {
+            changes.push(Change { id: row.id.clone(), kind: "removed" })
+        }
+    }
+    for row in input.after.provisions {
+        if row.id.trim().is_empty() || count_id(input.after.provisions, row.id) != 1 {
+            diagnostics.push(Diagnostic { code: "ambiguous_current_provision", subject: row.id.clone(), detail: "ID missing or duplicated" })
+        } else if count_id(input.before.provisions, row.id) == 0 {
+            changes.push(Change { id: row.id.clone(), kind: "added" })
+        } else if count_id(input.before.provisions, row.id) == 1 {
+            for prior in input.before.provisions {
+                if row.id == prior.id && (row.text != prior.text || row.references != prior.references) {
+                    changes.push(Change { id: row.id.clone(), kind: "modified" })
+                }
+            }
+        }
+        for reference in row.references {
+            if count_id(input.after.provisions, reference) != 1 {
+                diagnostics.push(Diagnostic { code: "unresolved_reference", subject: row.id.clone(), detail: reference.clone() })
+            }
+        }
+    }
+    let affected: Vec<str> = []
+    for change in changes { affected.push(change.id.clone()) }
+    for _pass in 0..(input.before.provisions.len() + input.after.provisions.len()) {
+        let previous = affected.len()
+        for row in input.after.provisions {
+            for reference in row.references {
+                if affected.contains(reference) && !affected.contains(row.id) { affected.push(row.id.clone()) }
+            }
+        }
+        for row in input.before.provisions {
+            for reference in row.references {
+                if affected.contains(reference) && !affected.contains(row.id) { affected.push(row.id.clone()) }
+            }
+        }
+        if affected.len() == previous { break }
+    }
+    for control in input.controls {
+        for reference in control.provisions {
+            if affected.contains(reference) && !affected_controls.contains(control.id) { affected_controls.push(control.id.clone()) }
+        }
+    }
+    Report { schema_version: 1, diagnostics, changes, affected_controls }
+}

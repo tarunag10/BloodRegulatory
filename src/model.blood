@@ -1,0 +1,50 @@
+namespace bloodregulatory
+
+@derive(std.Json)
+pub struct Diagnostic {
+    pub code: str
+    pub subject: str
+    pub detail: str
+}
+
+@derive(std.Json)
+pub struct Provision {
+    pub id: str
+    pub text: str
+    pub references: Vec<str>
+}
+
+@derive(std.Json)
+pub struct Version {
+    pub source_id: str
+    pub revision: str
+    pub effective_date: str
+    pub provisions: Vec<Provision>
+}
+
+@derive(std.Json)
+pub struct Control {
+    pub id: str
+    pub provisions: Vec<str>
+}
+
+@derive(std.Json)
+pub struct Input {
+    pub before: Version
+    pub after: Version
+    pub controls: Vec<Control>
+}
+
+@derive(std.Json)
+pub struct Change {
+    pub id: str
+    pub kind: str
+}
+
+@derive(std.Json)
+pub struct Report {
+    pub schema_version: u64
+    pub diagnostics: Vec<Diagnostic>
+    pub changes: Vec<Change>
+    pub affected_controls: Vec<str>
+}
