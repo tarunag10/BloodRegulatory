@@ -1,0 +1,37 @@
+{
+  "source_url": "https://www.legislation.gov.uk/ukpga/2020/1/data.xml",
+  "observed_before": "2026-01-01",
+  "observed_after": "2026-02-01",
+  "before": {
+    "source_id": "https://www.legislation.gov.uk/ukpga/2020/1/data.xml",
+    "revision": "synthetic-1",
+    "effective_date": "2026-01-01",
+    "provisions": [
+      {
+        "id": "section-1",
+        "text": "Synthetic old provision",
+        "references": []
+      }
+    ]
+  },
+  "after": {
+    "source_id": "https://www.legislation.gov.uk/ukpga/2020/1/data.xml",
+    "revision": "synthetic-2",
+    "effective_date": "2026-01-01",
+    "provisions": [
+      {
+        "id": "section-1",
+        "text": "Synthetic new provision",
+        "references": []
+      }
+    ]
+  },
+  "controls": [
+    {
+      "id": "review",
+      "provisions": [
+        "section-1"
+      ]
+    }
+  ]
+}

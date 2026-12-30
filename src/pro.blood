@@ -1,0 +1,37 @@
+namespace bloodregulatory
+@derive(std.Json)
+pub struct ProInput {
+    pub before: Version
+    pub after: Version
+    pub controls: Vec<Control>
+    pub observed_before: str
+    pub observed_after: str
+    pub source_url: str
+}
+@derive(std.Json)
+pub struct ProReport {
+    pub schema_version: u64
+    pub status: str
+    pub source_url: str
+    pub observed_before: str
+    pub observed_after: str
+    pub comparison: Report
+    pub provenance_errors: Vec<str>
+}
+pub fn pro(input: ProInput) -> ProReport {
+    let provenance_errors: Vec<str> = []
+    if !input.source_url.starts_with("https://www.legislation.gov.uk/") && !input.source_url.starts_with("https://legislation.gov.uk/") {
+        provenance_errors.push("unsupported_source")
+    }
+    if !valid_date(input.observed_before) || !valid_date(input.observed_after) || input.observed_after < input.observed_before { provenance_errors.push("invalid_observation_dates") }
+    if input.before.source_id != input.after.source_id || input.before.source_id != input.source_url { provenance_errors.push("source_mismatch") }
+    let comparison = analyze(Input { before: input.before.clone(), after: input.after.clone(), controls: input.controls.clone() })
+    let status = if !provenance_errors.is_empty() || !comparison.diagnostics.is_empty() { "review_required_invalid" } else if !comparison.changes.is_empty() { "candidate_changes" } else { "no_text_changes_detected" }
+    ProReport { schema_version: 1, status, source_url: input.source_url.clone(), observed_before: input.observed_before.clone(), observed_after: input.observed_after.clone(), comparison, provenance_errors }
+}
+pub fn run_pro(text: str) -> str fails { std.json.Bad } { std.json.encode(pro(std.json.decode<ProInput>(text)?)) }
+test "untrusted regulatory source is not accepted" {
+    let v = Version { source_id: "https://example.com/x", revision: "1", effective_date: "2026-01-01", provisions: [] }
+    let r = pro(ProInput { before: v.clone(), after: v, controls: [], observed_before: "2026-01-02", observed_after: "2026-01-03", source_url: "https://example.com/x" })
+    assert r.status == "review_required_invalid"
+}

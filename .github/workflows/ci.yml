@@ -29,3 +29,12 @@ jobs:
       - run: python3 scripts/mcp_smoke.py ./bloodregulatory
       - run: python3 scripts/sdk_smoke.py ./bloodregulatory
       - run: node scripts/sdk_smoke.mjs ./bloodregulatory
+      - run: ./bloodregulatory pro examples/pro.json > pro-actual.json && diff -u examples/pro-expected.json pro-actual.json
+      - run: python3 scripts/ui_smoke.py ./bloodregulatory
+      - name: Install WASM linker
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y lld
+      - name: Verify WASI report parity
+        if: runner.os == 'Linux'
+        run: blood build bloodregulatory.wasm.main --target wasm32-wasip1 -o bloodregulatory.wasm && node --no-warnings scripts/wasi_run.mjs bloodregulatory.wasm < examples/pro.json > wasm-actual.json && diff -u examples/pro-expected.json wasm-actual.json
+      - run: python3 scripts/workflow_smoke.py ./bloodregulatory

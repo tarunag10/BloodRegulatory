@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BloodRegulatory pro input",
+  "description": "Structural example schema; engine performs domain validation and limits.",
+  "type": "object",
+  "properties": {
+    "source_url": {
+      "type": "string"
+    },
+    "observed_before": {
+      "type": "string"
+    },
+    "observed_after": {
+      "type": "string"
+    },
+    "before": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "effective_date": {
+          "type": "string"
+        },
+        "provisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "references": {
+                "type": "array",
+                "items": {}
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "references"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "source_id",
+        "revision",
+        "effective_date",
+        "provisions"
+      ],
+      "additionalProperties": false
+    },
+    "after": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "effective_date": {
+          "type": "string"
+        },
+        "provisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "references": {
+                "type": "array",
+                "items": {}
+              }
+            },
+            "required": [
+              "id",
+              "text",
+              "references"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "source_id",
+        "revision",
+        "effective_date",
+        "provisions"
+      ],
+      "additionalProperties": false
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "provisions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "provisions"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "source_url",
+    "observed_before",
+    "observed_after",
+    "before",
+    "after",
+    "controls"
+  ],
+  "additionalProperties": false
+}

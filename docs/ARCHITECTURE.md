@@ -23,3 +23,9 @@ The initial algorithms favour simple auditable comparisons. Pairwise scans and r
 - `package.lock`: release-pinned Blood library sources.
 
 No live source retrieval or determination of current law; users must supply reviewed snapshots, territorial applicability and commencement dates. Rules are screening only, not legal advice.
+
+## v0.3 architecture
+
+Native source-identity and observed-date checks plus provision impact. Opt-in `scripts/monitor.py` snapshots supported official legislation.gov.uk XML, stores exact bytes/SHA-256 and compares provisions. `scripts/poll.py` performs one poll and stores changed revisions; configure your own serialized scheduled invocation and reviewed effective date. Official format: https://www.legislation.gov.uk/developer/formats/xml . Offline fixtures are tested.
+
+Only bounded identified P1 provisions; not full CLML, extents, amendments, commencement or repeal interpretation. Text differences are candidates. Live monitoring not enabled or verified in this environment; date of observation is not legal effective date. One process per state directory; interrupted write may require manual review.

@@ -4,6 +4,30 @@ Versioned regulatory provision comparison and explicit compliance-control impact
 
 An independent experimental CodeCounsel engineering tool written in [Blood](https://github.com/anomalyco/blood). No LLM, external API, database or network connection is required for analysis.
 
+
+## v0.3.0 workflow
+
+Native source-identity and observed-date checks plus provision impact. Opt-in `scripts/monitor.py` snapshots supported official legislation.gov.uk XML, stores exact bytes/SHA-256 and compares provisions. `scripts/poll.py` performs one poll and stores changed revisions; configure your own serialized scheduled invocation and reviewed effective date. Official format: https://www.legislation.gov.uk/developer/formats/xml . Offline fixtures are tested.
+
+```sh
+blood build -o bloodregulatory
+./bloodregulatory pro examples/pro.json
+python3 scripts/local_ui.py ./bloodregulatory
+```
+
+The browser UI binds only to 127.0.0.1, defaults to port 8765, and keeps the exact JSON text including 64-bit integers. It is intentionally a local review interface, not a hosted multi-tenant service. The native MCP server also exposes `pro`; existing `analyze` and `advanced` remain compatible.
+
+### WebAssembly (WASI)
+
+```sh
+blood build bloodregulatory.wasm.main --target wasm32-wasip1 -o bloodregulatory.wasm
+node --no-warnings scripts/wasi_run.mjs bloodregulatory.wasm < examples/pro.json
+```
+
+The stdio-only WASI entry executes the same pure `pro` logic; external file and network adapters remain native/local. Requires a matching wasm-ld and Node.js with WASI support. It is not a browser-native WebAssembly UI.
+
+**Limits:** Only bounded identified P1 provisions; not full CLML, extents, amendments, commencement or repeal interpretation. Text differences are candidates. Live monitoring not enabled or verified in this environment; date of observation is not legal effective date. One process per state directory; interrupted write may require manual review.
+
 ## Implemented in v0.1.0
 - Provision graph from explicit references
 - Added, removed and modified provisions
@@ -14,7 +38,7 @@ An independent experimental CodeCounsel engineering tool written in [Blood](http
 
 Provision/version comparisons, linked control impact, supplied effective dates, temporal and jurisdictional applicability screening with explicit unknown facts.
 
-Every tool now provides local MCP stdio transport using upstream Blood MCP packages, with two available tools: `analyze` and `advanced`.
+The local MCP stdio transport uses upstream Blood MCP packages. The original workflows are `analyze` and `advanced`; v0.3 adds `pro`.
 
 Supply as_of, jurisdiction, known_tags, absent_tags and versioned provision applicability records. End dates are exclusive and missing end dates mean no declared end.
 
@@ -31,7 +55,7 @@ MCP client configuration (set the path to your built binary):
 {"mcpServers": {"bloodregulatory": {"command": "/absolute/path/bloodregulatory", "args": ["mcp"]}}}
 ```
 
-Both MCP tools accept one `payload` field containing a JSON-encoded domain input. The resulting text is JSON. See `examples/input.json` and `examples/advanced.json`; use the matching golden reports to verify output.
+MCP tools accept one `payload` field containing a JSON-encoded domain input. The resulting text is JSON. See `examples/input.json` and `examples/advanced.json`; use the matching golden reports to verify output.
 
 **Scope:** No live source retrieval or determination of current law; users must supply reviewed snapshots, territorial applicability and commencement dates. Rules are screening only, not legal advice.
 
