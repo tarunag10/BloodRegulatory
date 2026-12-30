@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/Input",
+  "$defs": {
+    "Input": {
+      "type": "object",
+      "properties": {
+        "before": {
+          "$ref": "#/$defs/Version"
+        },
+        "after": {
+          "$ref": "#/$defs/Version"
+        },
+        "controls": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Control"
+          }
+        }
+      },
+      "required": [
+        "before",
+        "after",
+        "controls"
+      ]
+    },
+    "Version": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "effective_date": {
+          "type": "string"
+        },
+        "provisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Provision"
+          }
+        }
+      },
+      "required": [
+        "source_id",
+        "revision",
+        "effective_date",
+        "provisions"
+      ]
+    },
+    "Control": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "provisions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "provisions"
+      ]
+    },
+    "Provision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "references"
+      ]
+    }
+  }
+}

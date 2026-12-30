@@ -1,0 +1,35 @@
+{
+  "as_of": "2026-12-30",
+  "jurisdiction": "EW",
+  "known_tags": [
+    "business"
+  ],
+  "absent_tags": [],
+  "provisions": [
+    {
+      "id": "p1",
+      "jurisdiction": "EW",
+      "start": "2026-01-01",
+      "end": null,
+      "required_tags": [
+        "business"
+      ]
+    },
+    {
+      "id": "p2",
+      "jurisdiction": "EW",
+      "start": "2027-01-01",
+      "end": null,
+      "required_tags": []
+    },
+    {
+      "id": "p3",
+      "jurisdiction": "EW",
+      "start": "2026-01-01",
+      "end": null,
+      "required_tags": [
+        "licence"
+      ]
+    }
+  ]
+}

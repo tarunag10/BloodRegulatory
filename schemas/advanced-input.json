@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/TimelineInput",
+  "$defs": {
+    "TimelineInput": {
+      "type": "object",
+      "properties": {
+        "as_of": {
+          "type": "string"
+        },
+        "jurisdiction": {
+          "type": "string"
+        },
+        "known_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "absent_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "provisions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Applicability"
+          }
+        }
+      },
+      "required": [
+        "as_of",
+        "jurisdiction",
+        "known_tags",
+        "absent_tags",
+        "provisions"
+      ]
+    },
+    "Applicability": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "jurisdiction": {
+          "type": "string"
+        },
+        "start": {
+          "type": "string"
+        },
+        "end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "required_tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "jurisdiction",
+        "start",
+        "end",
+        "required_tags"
+      ]
+    }
+  }
+}

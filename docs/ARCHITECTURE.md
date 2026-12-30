@@ -15,3 +15,11 @@ The initial algorithms favour simple auditable comparisons. Pairwise scans and r
 - Commencement/repeal histories and territorial scope
 - Versioned regulatory applicability models
 - Monitoring with reviewed source snapshots
+
+## v0.2 API
+
+- `advanced`: Provision/version comparisons, linked control impact, supplied effective dates, temporal and jurisdictional applicability screening with explicit unknown facts.
+- `mcp`: local stdio; no network server, no tool-side file access, no credentials.
+- `package.lock`: release-pinned Blood library sources.
+
+No live source retrieval or determination of current law; users must supply reviewed snapshots, territorial applicability and commencement dates. Rules are screening only, not legal advice.

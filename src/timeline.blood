@@ -1,0 +1,73 @@
+namespace bloodregulatory
+
+@derive(std.Json)
+pub struct Applicability {
+    pub id: str
+    pub jurisdiction: str
+    pub start: str
+    pub end: Option<str>
+    pub required_tags: Vec<str>
+}
+@derive(std.Json)
+pub struct TimelineInput {
+    pub as_of: str
+    pub jurisdiction: str
+    pub known_tags: Vec<str>
+    pub absent_tags: Vec<str>
+    pub provisions: Vec<Applicability>
+}
+@derive(std.Json)
+pub struct Screening {
+    pub id: str
+    pub status: str
+    pub missing_tags: Vec<str>
+}
+@derive(std.Json)
+pub struct TimelineReport {
+    pub schema_version: u64
+    pub screenings: Vec<Screening>
+}
+pub fn screen(input: TimelineInput) -> TimelineReport {
+    let screenings: Vec<Screening> = []
+    for row in input.provisions {
+        let missing_tags: Vec<str> = []
+        let status = "potentially_applicable"
+        let count: u64 = 0
+        for other in input.provisions {
+            if other.id == row.id { count += 1 }
+        }
+        if count != 1 || row.id.trim().is_empty() || row.jurisdiction.trim().is_empty() || input.jurisdiction.trim().is_empty() || !valid_date(row.start) || !valid_date(input.as_of) {
+            status = "invalid"
+        } else {
+            if row.end is .Some(end) {
+                if !valid_date(end) || end <= row.start { status = "invalid" }
+                else if input.as_of >= end { status = "ended" }
+            }
+            if status == "potentially_applicable" && input.as_of < row.start { status = "not_started" }
+            if status == "potentially_applicable" && input.jurisdiction != row.jurisdiction { status = "jurisdiction_mismatch" }
+            if status == "potentially_applicable" {
+                for tag in row.required_tags {
+                    if input.known_tags.contains(tag) && input.absent_tags.contains(tag) { status = "invalid" }
+                    else if input.absent_tags.contains(tag) && status != "invalid" { status = "condition_absent" }
+                    else if !input.known_tags.contains(tag) { missing_tags.push(tag.clone()) }
+                }
+                if status == "potentially_applicable" && !missing_tags.is_empty() { status = "unknown" }
+            }
+        }
+        screenings.push(Screening { id: row.id.clone(), status, missing_tags })
+    }
+    TimelineReport { schema_version: 1, screenings }
+}
+pub fn run_advanced(text: str) -> str fails { std.json.Bad } {
+    let input = std.json.decode<TimelineInput>(text)?
+    if input.provisions.len() > 256 || input.known_tags.len() > 256 || input.absent_tags.len() > 256 {
+        return r#"{"schema_version":1,"error":"input_limit"}"#
+    }
+    std.json.encode(screen(input))
+}
+test "end exclusive and unknown tags" {
+    let rows: Vec<Applicability> = [Applicability { id: "x", jurisdiction: "EW", start: "2026-01-01", end: .Some("2026-03-01"), required_tags: ["business"] }, Applicability { id: "y", jurisdiction: "EW", start: "2026-01-01", end: .None, required_tags: ["business"] }]
+    let r = screen(TimelineInput { as_of: "2026-03-01", jurisdiction: "EW", known_tags: [], absent_tags: [], provisions: rows })
+    assert r.screenings[0].status == "ended"
+    assert r.screenings[1].status == "unknown"
+}

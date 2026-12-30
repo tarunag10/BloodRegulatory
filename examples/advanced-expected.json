@@ -1,0 +1,1 @@
+{"schema_version":1,"screenings":[{"id":"p1","status":"potentially_applicable","missing_tags":[]},{"id":"p2","status":"not_started","missing_tags":[]},{"id":"p3","status":"unknown","missing_tags":["licence"]}]}
