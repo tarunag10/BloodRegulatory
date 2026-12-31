@@ -130,3 +130,7 @@ Part of the [BloodWorks](https://github.com/tarunag10/BloodWorks) Blood fleet â€
 - [BloodVector](https://github.com/tarunag10/BloodVector)
 
 </details>
+
+## License
+
+MIT. See [LICENSE](LICENSE). This is an independent project, not affiliated with Anomaly.
