@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+
+- Toolchain upgraded from Blood 0.0.26 to 0.0.28 (package.lock refreshed to the v0.0.28 pins; no code changes required).
+- CI install script pins the checksum-verified 0.0.28 archives; macOS verification timeout raised to absorb runner queue latency.
+- Docs/README/AGENTS updated to 0.0.28; Dependabot config added for GitHub Actions.
+
 ## 0.3.0
 
 Native source-identity and observed-date checks plus provision impact. Opt-in `scripts/monitor.py` snapshots supported official legislation.gov.uk XML, stores exact bytes/SHA-256 and compares provisions. `scripts/poll.py` performs one poll and stores changed revisions; configure your own serialized scheduled invocation and reviewed effective date. Official format: https://www.legislation.gov.uk/developer/formats/xml . Offline fixtures are tested.
